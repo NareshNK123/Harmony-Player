@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Harmony Player</title>
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, #c9d6ff, #e2e2e2);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .music-player {
+      background: #fff;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+      text-align: center;
+      width: 320px;
+    }
+    .album-art img {
+      width: 100%;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+    .controls {
+      margin-top: 15px;
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+    }
+    button {
+      padding: 10px 15px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    #progress-container {
+      width: 100%;
+      height: 6px;
+      background: #eee;
+      border-radius: 5px;
+      margin: 10px 0;
+      cursor: pointer;
+    }
+    #progress {
+      width: 0%;
+      height: 100%;
+      background: #2196f3;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="music-player">
+    <div class="player-header">
+      <h1>Harmony Player</h1>
+      <p>Your personal music companion</p>
+    </div>
+
+    <div class="album-art">
+      <img src="https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=500&q=60" alt="Album Art">
+    </div>
+
+    <div class="song-info">
+      <h3 class="song-title">Stay</h3>
+      <p class="song-artist">The Kid LAROI, Justin Bieber</p>
+    </div>
+
+    <audio id="audio-player" src=""></audio>
+
+    <div id="progress-container">
+      <div id="progress"></div>
+    </div>
+
+    <div class="controls">
+      <button id="prev">⏮️</button>
+      <button id="play-pause">▶</button>
+      <button id="next">⏭️</button>
+    </div>
+
+    <div id="current-time">0:00</div> / <div id="duration">0:00</div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const audioPlayer = document.getElementById('audio-player');
+      const albumArt = document.querySelector('.album-art img');
+      const songTitle = document.querySelector('.song-title');
+      const songArtist = document.querySelector('.song-artist');
+      const progressBar = document.getElementById('progress');
+      const currentTimeEl = document.getElementById('current-time');
+      const durationEl = document.getElementById('duration');
+      const playPauseBtn = document.getElementById('play-pause');
+      const prevBtn = document.getElementById('prev');
+      const nextBtn = document.getElementById('next');
+      const progressContainer = document.getElementById('progress-container');
+
+      const songs = [
+        {
+          title: "Blinding Lights",
+          artist: "The Weeknd",
+          duration: "3:20",
+          cover: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=500&q=60",
+          src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+        },
+        {
+          title: "Levitating",
+          artist: "Dua Lipa",
+          duration: "3:23",
+          cover: "https://images.unsplash.com/photo-1571330735066-03aaa9429d89?auto=format&fit=crop&w=500&q=60",
+          src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3"
+        },
+        {
+          title: "Save Your Tears",
+          artist: "The Weeknd",
+          duration: "3:35",
+          cover: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=500&q=60",
+          src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3"
+        },
+        {
+          title: "Stay",
+          artist: "The Kid LAROI, Justin Bieber",
+          duration: "2:21",
+          cover: "https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=500&q=60",
+          src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3"
+        }
+      ];
+
+      let currentSongIndex = 0;
+      let isPlaying = false;
+
+      function formatTime(seconds) {
+        const mins = Math.floor(seconds / 60);
+        const secs = Math.floor(seconds % 60);
+        return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+      }
+
+      function updatePlayer() {
+        const song = songs[currentSongIndex];
+        songTitle.textContent = song.title;
+        songArtist.textContent = song.artist;
+        albumArt.src = song.cover;
+        audioPlayer.src = song.src;
+        progressBar.style.width = '0%';
+        currentTimeEl.textContent = '0:00';
+      }
+
+      function updatePlayPauseButton() {
+        playPauseBtn.textContent = isPlaying ? '⏸' : '▶';
+      }
+
+      function togglePlayPause() {
+        if (isPlaying) {
+          audioPlayer.pause();
+        } else {
+          audioPlayer.play();
+        }
+        isPlaying = !isPlaying;
+        updatePlayPauseButton();
+      }
+
+      function nextSong() {
+        currentSongIndex = (currentSongIndex + 1) % songs.length;
+        updatePlayer();
+        if (isPlaying) audioPlayer.play();
+      }
+
+      function prevSong() {
+        currentSongIndex = (currentSongIndex - 1 + songs.length) % songs.length;
+        updatePlayer();
+        if (isPlaying) audioPlayer.play();
+      }
+
+      function updateProgress() {
+        if (audioPlayer.duration) {
+          const progressPercent = (audioPlayer.currentTime / audioPlayer.duration) * 100;
+          progressBar.style.width = `${progressPercent}%`;
+          currentTimeEl.textContent = formatTime(audioPlayer.currentTime);
+          durationEl.textContent = formatTime(audioPlayer.duration);
+        }
+      }
+
+      function setProgress(e) {
+        const width = this.clientWidth;
+        const clickX = e.offsetX;
+        const duration = audioPlayer.duration;
+        audioPlayer.currentTime = (clickX / width) * duration;
+      }
+
+      playPauseBtn.addEventListener('click', togglePlayPause);
+      nextBtn.addEventListener('click', nextSong);
+      prevBtn.addEventListener('click', prevSong);
+      audioPlayer.addEventListener('timeupdate', updateProgress);
+      progressContainer.addEventListener('click', setProgress);
+
+      updatePlayer();
+    });
+  </script>
+</body>
+</html>
